@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>FOCODOC · Automação Inteligente de Prontuários Eletrônicos</title>
+  <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+  <!-- ==================== TELA DE LOGIN ==================== -->
+  <div id="loginScreen" class="login-screen">
+    <div class="login-brand">
+      <div class="brand-top">
+        <div class="brand-emblem">
+          <div class="logo-mark">
+            <svg viewBox="0 0 40 40" width="28" height="28" fill="none" aria-hidden="true">
+              <path d="M9 20h4l3-7 4 14 3-9 3 4h5" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <div>
+            <span class="badge-tag" id="loginCnes">Plataforma Clínica IA</span>
+            <h1 id="loginInstNome">FOCODOC</h1>
+          </div>
+        </div>
+        <p class="brand-desc" id="loginInstSub">Automação Inteligente de Prontuários Eletrônicos</p>
+      </div>
+
+      <div class="brand-features">
+        <div class="feat-item">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </div>
+          <div>
+            <strong>Escuta Ativa em Consultório</strong>
+            <span>Transcrição clínica natural processada localmente, devolvendo o foco visual ao paciente.</span>
+          </div>
+        </div>
+        <div class="feat-item">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          </div>
+          <div>
+            <strong>Organização Automática no Padrão SOAP</strong>
+            <span>O que foi dito na consulta é distribuído automaticamente nos campos clínicos do prontuário.</span>
+          </div>
+        </div>
+        <div class="feat-item">
+          <div class="feat-icon">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </div>
+          <div>
+            <strong>Sigilo Médico &amp; Conformidade LGPD</strong>
+            <span>Carteira de pacientes isolada por médico e processamento sem nuvens de terceiros.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="login-hw-pill">
+        <span id="loginStatusDot" class="status-dot"></span>
+        <span id="loginAiStatus">Conectando ao motor local…</span>
+      </div>
+    </div>
+
+    <div class="login-panel">
+      <form id="loginForm" class="login-box">
+        <div class="login-box-head">
+          <h2>Entrar na Plataforma</h2>
+          <p class="muted">Informe suas credenciais de acesso profissional.</p>
+        </div>
+
+        <label>Usuário
+          <input id="loginUser" autocomplete="username" placeholder="Digite seu usuário" required />
+        </label>
+        <label>Senha
+          <div class="pwd-wrap">
+            <input type="password" id="loginPass" autocomplete="current-password" placeholder="Digite sua senha" required />
+            <button type="button" id="btnTogglePwd" class="pwd-toggle" title="Mostrar ou ocultar senha">Mostrar</button>
+          </div>
+        </label>
+
+        <p id="loginErro" class="erro hidden"></p>
+        <button type="submit" id="btnEntrar" class="btn primary full">Entrar no FOCODOC</button>
+
+        <p class="login-foot">Acesso protegido e monitorado em conformidade com a LGPD.</p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== SHELL DA PLATAFORMA ==================== -->
+  <div id="appShell" class="app-shell hidden no-print">
+    <aside class="sidebar">
+      <div class="sb-brand">
+        <div class="sb-logo">
+          <svg viewBox="0 0 40 40" width="22" height="22" fill="none" aria-hidden="true">
+            <path d="M8 20h4l3-7 4 14 3-9 3 4h6" stroke="#5eead4" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="sb-brand-txt">
+          <strong id="sbInstNome">FOCODOC</strong>
+          <small id="sbCnes">Plataforma Clínica IA</small>
+        </div>
+      </div>
+
+      <nav class="sb-nav">
+        <button class="nav-btn active" data-view="resumo">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+          <span>Painel Clínico</span>
+        </button>
+        <button class="nav-btn" data-view="pacientes">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Meus Pacientes</span>
+        </button>
+        <button class="nav-btn" data-view="atendimento">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Novo Atendimento</span>
+        </button>
+        <button class="nav-btn" data-view="historico">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>
+          <span>Prontuários Assinados</span>
+        </button>
+
+        <div id="navAdminGroup" class="sb-divider hidden">
+          <span class="sb-sec-label">ADMINISTRAÇÃO</span>
+          <button class="nav-btn" data-view="admin">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Gestão &amp; Acessos</span>
+          </button>
+        </div>
+      </nav>
+
+      <div class="sb-user">
+        <div class="user-row">
+          <div class="avatar" id="userAvatar">FD</div>
+          <div class="user-meta">
+            <strong id="userName">Usuário</strong>
+            <small id="userRole">Profissional</small>
+          </div>
+        </div>
+        <div class="sb-user-actions">
+          <button id="btnTrocarSenha" class="btn-mini">Alterar senha</button>
+          <button id="btnLogout" class="btn-mini danger-outline">Encerrar sessão</button>
+        </div>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <h2 id="pageTitle">Painel Clínico</h2>
+          <p class="breadcrumb" id="pageSub">Visão geral da carteira do profissional</p>
+        </div>
+        <div class="topbar-pills">
+          <span class="pill lgpd" title="Isolamento estrito de prontuários por médico responsável">Sigilo Médico Ativo</span>
+          <span class="pill ai" id="topAiPill" title="">
+            <span id="topStatusDot" class="status-dot small"></span>
+            <span id="topAiStatus">IA Local Ativa</span>
+          </span>
+        </div>
+      </header>
+
+      <main class="content">
+        <!-- VIEW 1: PAINEL CLÍNICO -->
+        <section id="view-resumo" class="view">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <span class="kpi-label">Meus Pacientes</span>
+              <strong class="kpi-val" id="kpiPacientes">0</strong>
+              <small>Carteira vinculada ao seu registro</small>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Atendimentos Hoje</span>
+              <strong class="kpi-val" id="kpiHoje">0</strong>
+              <small>Consultas assinadas na data atual</small>
+            </div>
+            <div class="kpi-card">
+              <span class="kpi-label">Prontuários Assinados</span>
+              <strong class="kpi-val" id="kpiConsultas">0</strong>
+              <small>Histórico acumulado de consultas</small>
+            </div>
+            <div class="kpi-card alert-kpi">
+              <span class="kpi-label">Alertas de Alergia</span>
+              <strong class="kpi-val" id="kpiAlergias">0</strong>
+              <small>Pacientes com alergia registrada</small>
+            </div>
+          </div>
+
+          <div class="split-2">
+            <div class="card">
+              <div class="card-head">
+                <h3>Pacientes da Carteira</h3>
+                <button class="btn ghost small-btn" id="btnIrPacientes">Gerenciar pacientes</button>
+              </div>
+              <div id="resumoPacientesLista" class="list-compact"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-head">
+                <h3>Últimos Prontuários</h3>
+                <button class="btn primary small-btn" id="btnNovoAtendimentoRapido">Iniciar Atendimento</button>
+              </div>
+              <div id="resumoConsultasLista" class="list-compact"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 2: MEUS PACIENTES -->
+        <section id="view-pacientes" class="view hidden">
+          <div class="toolbar-card">
+            <input id="buscaPaciente" class="search-input" placeholder="Pesquisar paciente por nome, CPF ou número de prontuário…" />
+            <button id="btnNovoPaciente" class="btn primary">Novo Paciente</button>
+          </div>
+
+          <div class="card table-card">
+            <table class="hosp-table">
+              <thead>
+                <tr>
+                  <th>Prontuário</th>
+                  <th>Paciente</th>
+                  <th>Convênio / Origem</th>
+                  <th>Alergias</th>
+                  <th>Atendimentos</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaPacientes"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 2B: FICHA INDIVIDUAL DO PACIENTE -->
+        <section id="view-ficha" class="view hidden">
+          <div class="row-between mb-1">
+            <button id="btnVoltarPacientes" class="btn ghost">← Voltar à lista de pacientes</button>
+            <div class="row">
+              <button id="btnEditarFicha" class="btn ghost">Editar cadastro</button>
+              <button id="btnExcluirPaciente" class="btn danger-btn hidden">Excluir ficha</button>
+              <button id="btnAtenderDaFicha" class="btn primary">Iniciar Consulta</button>
+            </div>
+          </div>
+
+          <div id="fichaCabecalho" class="patient-banner"></div>
+
+          <div class="card mt-1">
+            <h3>Evolução Longitudinal de Consultas (SOAP)</h3>
+            <div id="fichaHistorico" class="timeline"></div>
+          </div>
+        </section>
+
+        <!-- VIEW 3: NOVO ATENDIMENTO -->
+        <section id="view-atendimento" class="view hidden">
+          <div class="card mb-1">
+            <div class="atend-top-grid">
+              <label>Paciente *
+                <div class="input-with-btn">
+                  <select id="selPacienteAtend"></select>
+                  <button type="button" id="btnQuickPaciente" class="btn ghost" title="Cadastrar novo paciente">Novo paciente</button>
+                </div>
+              </label>
+              <label>Modalidade da Consulta
+                <select id="selTipoAtend">
+                  <option value="Consulta Ambulatorial">Consulta Ambulatorial</option>
+                  <option value="Primeira Consulta">Primeira Consulta</option>
+                  <option value="Retorno / Reavaliação">Retorno / Reavaliação</option>
+                  <option value="Urgência / Encaixe">Urgência / Encaixe</option>
+                </select>
+              </label>
+            </div>
+            <div id="atendBannerPaciente" class="patient-banner compact hidden"></div>
+          </div>
+
+          <div class="atend-grid">
+            <!-- Coluna Esquerda: Captura de Voz & Transcrição -->
+            <div class="card">
+              <div class="card-head">
+                <h3>Captação e Transcrição da Consulta</h3>
+                <label class="upload-link" id="lblUploadAudio" title="Transcrever gravação de áudio externa">
+                  <input type="file" id="arquivoAudio" accept="audio/*,video/webm" hidden />
+                  <span>Importar áudio</span>
+                </label>
+              </div>
+
+              <div class="rec-panel">
+                <div class="rec-controls">
+                  <button id="btnGravar" class="btn primary rec-btn">Iniciar Escuta Ativa</button>
+                  <span id="timer" class="timer-display">00:00</span>
+                </div>
+                <div class="vu-wrap" title="Nível de captação do microfone">
+                  <div id="vuBar" class="vu-bar"></div>
+                </div>
+                <p id="recInfo" class="muted small-txt m-0">Pronto para iniciar a escuta da consulta.</p>
+              </div>
+
+              <label class="mt-1">Transcrição do Atendimento
+                <textarea id="transcricao" rows="11" placeholder="Inicie a escuta ativa para transcrever o diálogo automaticamente ou redija as anotações da consulta…"></textarea>
+              </label>
+
+              <div class="row-between">
+                <button id="btnSoap" class="btn primary">Estruturar Prontuário SOAP</button>
+                <span id="metricas" class="muted small-txt"></span>
+              </div>
+            </div>
+
+            <!-- Coluna Direita: Prontuário SOAP -->
+            <div class="soap-column">
+              <div class="card">
+                <div class="card-head">
+                  <h3>Prontuário Estruturado (SOAP)</h3>
+                  <span class="badge-subtle">Revisão do médico</span>
+                </div>
+                <div id="soapContainer" class="soap empty">Aguardando a transcrição do áudio para organizar automaticamente os campos Subjetivo, Objetivo, Avaliação e Plano.</div>
+                <div class="row mt-1">
+                  <button id="btnSalvarConsulta" class="btn primary" disabled>Assinar e Salvar Prontuário</button>
+                  <button id="btnImprimirAtual" class="btn ghost" disabled>Imprimir</button>
+                  <button id="btnCopiar" class="btn ghost" disabled>Copiar texto</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- VIEW 4: PRONTUÁRIOS ASSINADOS -->
+        <section id="view-historico" class="view hidden">
+          <div class="card table-card">
+            <table class="hosp-table">
+              <thead>
+                <tr>
+                  <th>Registro</th>
+                  <th>Data e Hora</th>
+                  <th>Prontuário</th>
+                  <th>Paciente</th>
+                  <th>Modalidade</th>
+                  <th>Ações</th>
+                </tr>
+              </thead>
+              <tbody id="tabelaHistorico"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- VIEW 5: ADMINISTRAÇÃO DO SISTEMA -->
+        <section id="view-admin" class="view hidden">
+          <div class="tabs-bar">
+            <button class="tab-btn active" data-tab="usuarios">Usuários e Permissões</button>
+            <button class="tab-btn" data-tab="config">Plataforma e Motor de IA</button>
+            <button class="tab-btn" data-tab="auditoria">Auditoria de Acesso (LGPD)</button>
+          </div>
+
+          <!-- ABA ADMIN 1: USUÁRIOS -->
+          <div id="adminTab-usuarios" class="admin-tab">
+            <div class="row-between mb-1">
+              <p class="muted m-0">Gerencie credenciais profissionais, atribua permissões individuais e controle o status de acesso. Em respeito ao sigilo médico (CFM/LGPD), o conteúdo clínico dos pacientes permanece restrito ao médico responsável.</p>
+              <button id="btnNovoUsuario" class="btn primary">Novo Usuário</button>
+            </div>
+
+            <div class="card table-card">
+              <table class="hosp-table">
+                <thead>
+                  <tr>
+                    <th>Profissional / Nome</th>
+                    <th>Usuário</th>
+                    <th>Perfil</th>
+                    <th>Registro / Especialidade</th>
+                    <th>Volume</th>
+                    <th>Permissões Habilitadas</th>
+                    <th>Status</th>
+                    <th>Ações</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaUsuarios"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- ABA ADMIN 2: CONFIGURAÇÕES -->
+          <div id="adminTab-config" class="admin-tab hidden">
+            <form id="formConfigAdmin" class="card form-grid">
+              <h3 class="full-col">Identidade da Plataforma</h3>
+              <label>Nome do Sistema / Organização
+                <input id="cfgNomeInst" required />
+              </label>
+              <label>Identificação Complementar (Cabeçalho / Impressão)
+                <input id="cfgCnes" required />
+              </label>
+              <label class="full-col">Descrição Institucional
+                <input id="cfgSubInst" required />
+              </label>
+
+              <h3 class="full-col mt-1">Parâmetros de Inteligência Artificial Local &amp; Sessão</h3>
+              <label>Modelo de Linguagem Ativo (Ollama)
+                <select id="cfgOllamaModel"></select>
+              </label>
+              <label>Temperatura de Inferência (0.0 a 1.0)
+                <input type="number" step="0.05" min="0" max="1" id="cfgTemp" required />
+              </label>
+              <label>Duração Máxima de Sessão (horas)
+                <input type="number" min="1" max="168" id="cfgSessaoHoras" required />
+              </label>
+
+              <div class="full-col row mt-1">
+                <button type="submit" class="btn primary">Salvar Alterações</button>
+              </div>
+            </form>
+          </div>
+
+          <!-- ABA ADMIN 3: AUDITORIA -->
+          <div id="adminTab-auditoria" class="admin-tab hidden">
+            <div class="card table-card">
+              <table class="hosp-table">
+                <thead>
+                  <tr>
+                    <th>Data e Hora</th>
+                    <th>Usuário</th>
+                    <th>Evento</th>
+                    <th>Descrição</th>
+                    <th>Endereço IP</th>
+                  </tr>
+                </thead>
+                <tbody id="tabelaAuditoria"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== MODAIS ==================== -->
+
+  <!-- Modal Cadastro/Edição de Paciente -->
+  <div id="modalPaciente" class="modal-backdrop hidden no-print">
+    <form id="formPaciente" class="modal-box wide">
+      <h2 id="tituloModalPaciente">Cadastrar Paciente</h2>
+      <input type="hidden" id="pacId" />
+      <div class="form-grid">
+        <label class="full-col">Nome Completo *
+          <input id="pacNome" required placeholder="Nome completo do paciente" />
+        </label>
+        <label>Data de Nascimento
+          <input type="date" id="pacNasc" />
+        </label>
+        <label>Sexo
+          <select id="pacSexo">
+            <option value="">Não informado</option>
+            <option value="Feminino">Feminino</option>
+            <option value="Masculino">Masculino</option>
+            <option value="Outro">Outro</option>
+          </select>
+        </label>
+        <label>CPF
+          <input id="pacCpf" placeholder="000.000.000-00" />
+        </label>
+        <label>Telefone
+          <input id="pacTel" placeholder="(00) 00000-0000" />
+        </label>
+        <label class="full-col">Convênio / Atendimento
+          <input id="pacConvenio" placeholder="SUS, Particular ou nome da operadora" value="Particular" />
+        </label>
+        <label class="full-col">Alergias Conhecidas (separar por vírgula)
+          <input id="pacAlergias" placeholder="Deixe em branco caso não possua alergias relatadas" />
+        </label>
+        <label class="full-col">Antecedentes Pessoais e Comorbidades
+          <textarea id="pacAntecedentes" rows="2" placeholder="Condições clínicas prévias, cirurgias ou hábitos relevantes"></textarea>
+        </label>
+        <label class="full-col">Medicamentos de Uso Contínuo
+          <textarea id="pacMeds" rows="2" placeholder="Fármacos e posologias atuais"></textarea>
+        </label>
+      </div>
+      <div class="row-end mt-1">
+        <button type="button" class="btn ghost" data-close="modalPaciente">Cancelar</button>
+        <button type="submit" class="btn primary">Salvar Cadastro</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Criar/Editar Usuário e Permissões (Admin) -->
+  <div id="modalUsuario" class="modal-backdrop hidden no-print">
+    <form id="formUsuario" class="modal-box wide">
+      <h2 id="tituloModalUsuario">Novo Acesso</h2>
+      <input type="hidden" id="usrId" />
+      <div class="form-grid">
+        <label>Nome Completo *
+          <input id="usrNome" required placeholder="Nome do médico ou colaborador" />
+        </label>
+        <label>Usuário de Login *
+          <input id="usrLogin" required placeholder="identificador.acesso" />
+        </label>
+        <label id="usrSenhaWrap">Senha Inicial *
+          <input type="password" id="usrSenha" placeholder="Mínimo de 4 caracteres" />
+        </label>
+        <label>Perfil
+          <select id="usrPerfil">
+            <option value="medico">Médico(a)</option>
+            <option value="admin">Administrador(a) do Sistema</option>
+          </select>
+        </label>
+        <label>Registro Profissional (CRM / Matrícula)
+          <input id="usrCrm" placeholder="CRM-UF 000000" />
+        </label>
+        <label>Especialidade / Área
+          <input id="usrEsp" placeholder="Especialidade médica ou departamento" />
+        </label>
+      </div>
+
+      <fieldset class="perms-fieldset">
+        <legend>Permissões de Acesso</legend>
+        <label class="chk-row"><input type="checkbox" id="permVoz" checked /> <span><strong>Escuta Ativa:</strong> Captar áudio e transcrever atendimentos</span></label>
+        <label class="chk-row"><input type="checkbox" id="permSoap" checked /> <span><strong>Organização SOAP:</strong> Estruturar a transcrição do áudio nos campos do prontuário</span></label>
+        <label class="chk-row"><input type="checkbox" id="permPacientes" checked /> <span><strong>Gestão de Pacientes:</strong> Cadastrar e atualizar fichas da própria carteira</span></label>
+        <label class="chk-row"><input type="checkbox" id="permExportar" checked /> <span><strong>Impressão Clínica:</strong> Emitir folha de prontuário assinada para impressão/PDF</span></label>
+        <label class="chk-row"><input type="checkbox" id="permExcluir" /> <span><strong>Exclusão de Registros:</strong> Remover fichas ou prontuários</span></label>
+      </fieldset>
+
+      <label id="usrAtivoWrap" class="chk-row mt-1 hidden">
+        <input type="checkbox" id="usrAtivo" checked />
+        <span><strong>Acesso Ativo</strong> (desmarcar bloqueia o login e encerra sessões ativas imediatamente)</span>
+      </label>
+
+      <div class="row-end mt-1">
+        <button type="button" class="btn ghost" data-close="modalUsuario">Cancelar</button>
+        <button type="submit" class="btn primary">Salvar Usuário</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Redefinir Senha de Usuário (Admin) -->
+  <div id="modalResetSenha" class="modal-backdrop hidden no-print">
+    <form id="formResetSenha" class="modal-box">
+      <h2 id="resetSenhaTitulo">Redefinir Senha</h2>
+      <p class="muted small-txt">A sessão ativa deste usuário será encerrada e a nova senha passará a valer imediatamente.</p>
+      <input type="hidden" id="resetUsrId" />
+      <label>Nova Senha *
+        <input type="password" id="resetNovaSenha" required minlength="4" placeholder="Mínimo de 4 caracteres" />
+      </label>
+      <div class="row-end mt-1">
+        <button type="button" class="btn ghost" data-close="modalResetSenha">Cancelar</button>
+        <button type="submit" class="btn primary">Confirmar Nova Senha</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Visualizar Prontuário Salvo -->
+  <div id="modalConsulta" class="modal-backdrop hidden no-print">
+    <div class="modal-box xwide">
+      <div class="row-between">
+        <h2 id="verConsTitulo" class="m-0">Prontuário de Atendimento</h2>
+        <div class="row">
+          <button id="btnImprimirModal" class="btn ghost small-btn">Imprimir</button>
+          <button id="btnExcluirConsultaModal" class="btn danger-btn small-btn hidden">Excluir</button>
+          <button type="button" class="btn ghost small-btn" data-close="modalConsulta">Fechar</button>
+        </div>
+      </div>
+      <div id="verConsConteudo" class="cons-detalhe mt-1"></div>
+    </div>
+  </div>
+
+  <!-- Modal Alterar Própria Senha -->
+  <div id="modalMinhaSenha" class="modal-backdrop hidden no-print">
+    <form id="formMinhaSenha" class="modal-box">
+      <h2>Alterar Senha</h2>
+      <label>Senha Atual
+        <input type="password" id="minhaSenhaAtual" required />
+      </label>
+      <label>Nova Senha
+        <input type="password" id="minhaSenhaNova" required minlength="4" placeholder="Mínimo de 4 caracteres" />
+      </label>
+      <div class="row-end mt-1">
+        <button type="button" class="btn ghost" data-close="modalMinhaSenha">Cancelar</button>
+        <button type="submit" class="btn primary">Atualizar Senha</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- Modal Confirmação Elegante -->
+  <div id="modalConfirmar" class="modal-backdrop hidden no-print">
+    <div class="modal-box">
+      <h2 id="confirmTitulo">Confirmar ação</h2>
+      <p id="confirmTexto" class="muted"></p>
+      <div class="row-end mt-1">
+        <button type="button" id="btnConfirmCancel" class="btn ghost">Cancelar</button>
+        <button type="button" id="btnConfirmOk" class="btn danger-btn">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Notificações Toast -->
+  <div id="toastContainer" class="toast-container no-print"></div>
+
+  <!-- Área formatada para Impressão A4 -->
+  <div id="printArea" class="print-only"></div>
+
+  <!-- Overlay de Processamento -->
+  <div id="loading" class="loading hidden no-print">
+    <div class="spinner"></div>
+    <p id="loadingMsg">Processando…</p>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

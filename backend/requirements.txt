@@ -1,0 +1,11 @@
+fastapi>=0.115
+uvicorn[standard]>=0.32
+python-multipart>=0.0.12
+httpx>=0.27
+faster-whisper>=1.1
+# PyAV 16+ removeu um parâmetro usado pelo faster-whisper 1.2 (erro "metadata_errors")
+av>=11,<16
+numpy
+# Bibliotecas CUDA para o Whisper usar a GPU NVIDIA (dispensam instalar o CUDA Toolkit)
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*
